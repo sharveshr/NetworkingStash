@@ -1,0 +1,39 @@
+Server (server.py)
+Imports: argparse for CLI flags, socket for TCP, threading to handle multiple clients.
+handle_client(connection, client_address):
+Runs per client on a background thread.
+Reads up to 1024 bytes in a loop with recv.
+Prints what was received and sends it back with sendall (echo).
+Loop ends when client disconnects (empty bytes), then the with closes the socket.
+run_server(host, port):
+Creates a TCP socket: socket(AF_INET, SOCK_STREAM).
+setsockopt(SO_REUSEADDR, 1) lets you restart quickly on the same port.
+bind((host, port)), listen() to start accepting connections.
+Main loop: accept() returns (connection, address).
+Starts a threading.Thread per connection to run handle_client concurrently.
+Gracefully stops on Ctrl+C.
+CLI:
+--host and --port flags let you configure bind address.
+Key ideas: bind -> listen -> accept -> per-client thread -> recv/send echo.
+Client (client.py)
+Imports: argparse, socket.
+run_client(host, port):
+Connects with socket.create_connection((host, port)).
+Interactive loop: reads a line from input().
+If user types quit/exit: break and close.
+Sends with sendall(message.encode('utf-8')).
+Waits for echo via recv(1024); if empty, server closed.
+Prints the echoed message.
+CLI:
+--host and --port flags to pick the server.
+Key ideas: connect -> send user input -> receive echo -> display -> repeat.
+How they work together
+Start the server (listening).
+Start one or more clients (connecting).
+Each client’s text is echoed back by the server.
+The server can serve multiple clients concurrently via threads.
+Try these experiments
+Change buffer size (e.g., 4096) in both to see packet behavior.
+Add a simple protocol: send JSON lines ending with \n, use recv until newline.
+Add server-side broadcast: keep a list of connections and forward messages to all.
+If you want, I can annotate the code with short comments explaining each line next.
